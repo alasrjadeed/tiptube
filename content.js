@@ -1,5 +1,6 @@
 (function () {
   const Score = globalThis.TipTubeScore;
+  const Quiz = globalThis.TipTubeQuiz;
   const F = globalThis.TipTubeFeatures;
   let debounce = 0;
   let overlayOn = true;
@@ -343,6 +344,214 @@
     return { ok: true, data: { applied, saved } };
   }
 
+  /* ---------------- YouTube Studio Quizzes ----------------
+   * Studio renders video elements inside Polymer shadow roots. Walk every
+   * shadow tree so the Quiz card and its editor can be found reliably.
+   * A saved quiz cannot be edited, so TipTube fills the fields but never
+   * clicks YouTube's Save button. */
+  function deepElements(root) {
+    const out = [];
+    const seen = new Set();
+    function walk(node, depth) {
+      if (!node || depth > 14 || out.length > 6000) return;
+      let kids;
+      try { kids = node.querySelectorAll('*'); } catch (e) { return; }
+      for (let i = 0; i < kids.length; i++) {
+        const el = kids[i];
+        if (seen.has(el)) continue;
+        seen.add(el);
+        out.push(el);
+        if (el.shadowRoot) walk(el.shadowRoot, depth + 1);
+      }
+    }
+    walk(root || document, 0);
+    return out;
+  }
+
+  function quizLabel(node) {
+    if (!node) return '';
+    const attrs = ['aria-label', 'placeholder', 'title', 'name', 'id'];
+    return attrs.map((a) => node.getAttribute ? (node.getAttribute(a) || '') : '')
+      .concat([node.innerText || '', node.textContent || '', node.value || ''])
+      .join(' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function isTipTubeUi(node) {
+    return !!(node && node.closest && (node.closest('#tiptube-root') || node.closest('#tiptube-studio-toolbox')));
+  }
+
+  function clickable(node) {
+    if (!node || isTipTubeUi(node)) return false;
+    const tag = String(node.tagName || '').toLowerCase();
+    return tag === 'button' || node.getAttribute('role') === 'button' ||
+      /^(button|ytcp-button|ytcp-icon-button|paper-button|cr-button)$/.test(tag);
+  }
+
+  function openQuizEditor() {
+    const nodes = deepElements(document);
+    const candidates = [];
+    nodes.forEach((n) => {
+      if (isTipTubeUi(n)) return;
+      const label = quizLabel(n).toLowerCase();
+      if (!label.includes('quiz')) return;
+      let score = 0;
+      if (/add\s*(a\s*)?quiz/.test(label)) score += 6;
+      if (clickable(n)) score += 4;
+      if (/^(add|create)$/i.test(quizLabel(n).trim())) score += 5;
+      if (n.getAttribute && /quiz/i.test(n.getAttribute('aria-label') || '')) score += 3;
+      if (score) candidates.push({ node: n, score });
+    });
+    candidates.sort((a, b) => b.score - a.score);
+    for (const candidate of candidates) {
+      const node = candidate.node;
+      if (clickable(node)) {
+        node.click();
+        return { opened: true, via: quizLabel(node).slice(0, 80) };
+      }
+      let inner = [];
+      try { inner = node.querySelectorAll('button,[role="button"],ytcp-button,cr-button'); } catch (e) { inner = []; }
+      const add = Array.from(inner).find((b) => /^(add|create)$/i.test(quizLabel(b).trim()) && !isTipTubeUi(b));
+      if (add) {
+        add.click();
+        return { opened: true, via: quizLabel(node).slice(0, 80) };
+      }
+    }
+    return {
+      opened: false,
+      via: '',
+      message: 'Quiz card not found. Open Studio → Editor (or Video elements) and make sure the Quiz option is available on this channel.',
+    };
+  }
+
+  function quizFields() {
+    const nodes = deepElements(document);
+    const editable = nodes.filter((n) => {
+      if (isTipTubeUi(n)) return false;
+      const tag = String(n.tagName || '');
+      return tag === 'INPUT' || tag === 'TEXTAREA' || n.isContentEditable;
+    });
+    const by = (re) => editable.filter((n) => re.test(quizLabel(n).toLowerCase()));
+    const question = by(/question|quiz text|prompt/i)[0] || null;
+    const explanation = by(/explanation|why this|correct because|feedback/i)[0] || null;
+    const time = by(/time|timestamp|when.*appear|appear.*when/i)[0] || null;
+    const labelled = by(/answer|option|choice/i).filter((n) => n !== question && n !== explanation && n !== time);
+    let answers = labelled;
+    if (!answers.length) {
+      answers = editable.filter((n) => n !== question && n !== explanation && n !== time &&
+        String(n.type || '') !== 'checkbox' && String(n.type || '') !== 'radio' &&
+        String(n.type || '').toLowerCase() !== 'number' &&
+        String(n.getAttribute('aria-label') || '').toLowerCase().indexOf('search') < 0);
+    }
+    const addAnswer = nodes.find((n) => !isTipTubeUi(n) && /add\s*(an?\s*)?answer|add option/i.test(quizLabel(n)) && clickable(n)) || null;
+    const choices = editable.filter((n) => /checkbox|radio/i.test(String(n.type || '')) && !isTipTubeUi(n));
+    const quizEditorDetected = !!(question || explanation || time || labelled.length);
+    return { nodes, editable, question, explanation, time, answers, labelled, addAnswer, choices, quizEditorDetected };
+  }
+
+  function correctControl(fields, index) {
+    const answer = fields.answers && fields.answers[index];
+    let node = answer;
+    for (let depth = 0; node && depth < 5; depth++) {
+      let found = [];
+      try { found = node.querySelectorAll('input[type="radio"],input[type="checkbox"]'); } catch (e) { found = []; }
+      const control = Array.from(found).find((n) => n !== answer);
+      if (control) return control;
+      node = node.parentElement || (node.parentNode && node.parentNode.host);
+    }
+    return fields.choices[Math.min(index, Math.max(0, fields.choices.length - 1))] || null;
+  }
+
+  function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  async function fillQuizInStudio(quiz) {
+    if (!/studio\.youtube\.com/.test(location.hostname)) {
+      return { ok: false, error: { message: 'Open the video in YouTube Studio first.' } };
+    }
+    const Q = Quiz || globalThis.TipTubeQuiz;
+    if (!Q) return { ok: false, error: { message: 'Quiz engine is not loaded.' } };
+    const errors = Q.validateQuiz(quiz);
+    if (errors.length) return { ok: false, error: { message: errors.join(' ') } };
+
+    const opened = openQuizEditor();
+    if (!opened.opened) return { ok: false, error: { message: opened.message } };
+    await sleep(650);
+
+    const fields = quizFields();
+    if (!fields.quizEditorDetected) {
+      return {
+        ok: false,
+        error: {
+          message: 'The Quiz editor did not open, or its fields could not be read. TipTube did not change any video fields. Open Studio → Editor → Video elements → Quiz, then try again.',
+        },
+      };
+    }
+    const filled = [];
+    if (fields.question) {
+      setNativeValue(fields.question, Q.clean(quiz.question));
+      filled.push('question');
+    }
+    if (fields.time) {
+      setNativeValue(fields.time, Q.clean(quiz.time));
+      filled.push('timestamp');
+    }
+    if (fields.explanation && quiz.explanation) {
+      setNativeValue(fields.explanation, Q.clean(quiz.explanation));
+      filled.push('explanation');
+    }
+
+    let addButton = fields.addAnswer;
+    while (addButton && fields.answers.length < quiz.answers.length) {
+      addButton.click();
+      await sleep(180);
+      const fresh = quizFields();
+      if (fresh.answers.length <= fields.answers.length) break;
+      fields.answers = fresh.answers;
+      addButton = fresh.addAnswer;
+    }
+    quiz.answers.slice(0, fields.answers.length).forEach((answer, i) => {
+      setNativeValue(fields.answers[i], Q.clean(answer));
+    });
+    if (fields.answers.length) filled.push('answers');
+
+    const target = correctControl(fields, quiz.correct);
+    if (target) {
+      target.click();
+      filled.push('correct answer');
+    }
+
+    return {
+      ok: true,
+      data: {
+        filled,
+        missing: ['correct answer'].filter((x) => filled.indexOf(x) < 0),
+        answersWritten: Math.min(quiz.answers.length, fields.answers.length),
+        saved: false,
+        note: 'Review every word, choose the correct answer if it is missing, then click Save in YouTube Studio. Saved quizzes cannot be edited.',
+      },
+    };
+  }
+
+  function quizSource() {
+    if (!/studio\.youtube\.com/.test(location.hostname) || !/\/video\//.test(location.pathname)) {
+      return { ok: false, error: { message: 'Open a video in YouTube Studio to build quizzes from its metadata.' } };
+    }
+    const page = readPage();
+    const video = document.querySelector('video') || deepElements(document).find((n) => String(n.tagName || '').toLowerCase() === 'video');
+    const duration = video && isFinite(video.duration) && video.duration > 0 ? Math.floor(video.duration) : 0;
+    const Q = Quiz || globalThis.TipTubeQuiz;
+    return {
+      ok: true,
+      data: {
+        page,
+        keyword: keywordFrom(page),
+        duration,
+        chapters: Q && Q.parseChapters ? Q.parseChapters(page.description) : [],
+      },
+    };
+  }
+
   /* ---------------- YouTube Studio Toolbox Container ---------------- */
   function mountStudioToolbox() {
     if (document.getElementById('tiptube-studio-toolbox')) return;
@@ -589,6 +798,16 @@
     }
     if (msg?.type === 'TIPTUBE_APPLY_SEO') {
       applySeo(msg).then(sendResponse).catch(() => sendResponse({ ok: false, error: { code: 'APPLY_FAILED', message: 'Could not apply metadata.' } }));
+      return true;
+    }
+    if (msg?.type === 'TIPTUBE_QUIZ_SOURCE') {
+      try { sendResponse(quizSource()); }
+      catch (e) { sendResponse({ ok: false, error: { message: e && e.message ? e.message : 'Could not read this video.' } }); }
+      return true;
+    }
+    if (msg?.type === 'TIPTUBE_ADD_QUIZ') {
+      fillQuizInStudio(msg.quiz).then(sendResponse)
+        .catch((e) => sendResponse({ ok: false, error: { message: e && e.message ? e.message : 'Could not fill the Quiz editor.' } }));
       return true;
     }
   });

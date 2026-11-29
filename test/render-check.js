@@ -120,7 +120,7 @@ global.Event = class { constructor() {} };
 global.HTMLInputElement = class {};
 global.HTMLTextAreaElement = class {};
 
-for (const f of ['score.js', 'core.js', 'features.js']) {
+for (const f of ['score.js', 'quiz.js', 'core.js', 'features.js']) {
   new Function(fs.readFileSync(path.join(root, f), 'utf8'))();
 }
 

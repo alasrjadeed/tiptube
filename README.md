@@ -17,7 +17,8 @@ TipTube is a Chrome MV3 browser extension for YouTube creators. It combines on-d
 - **Studio toolbox** — SEO, title, thumbnail, A/B, keyword, rank, and scheduling tools on watch pages and Studio video editors.
 - **Copy From Video** — fetch public metadata from a YouTube URL and fill/save it in Studio.
 - **Auto SEO** — generate a clean title, direct-answer description, chapters, tags, and hashtags from a topic.
-- **50 tools** across SEO, thumbnails/CTR, content, analytics, bulk editing, and workspace.
+- **Quiz Builder** — reads chapter timestamps from the open Studio video, creates up to 10 four-answer quizzes with marked correct answers, and fills YouTube's Quiz editor field by field. Save is left to you because saved quizzes cannot be edited.
+- **51 tools** across SEO, thumbnails/CTR, content, engagement, analytics, bulk editing, and workspace.
 
 Keyword Explorer, Title Generator, Next Video Ideas, Trending Explorer, and A/B winner actions apply to the open YouTube Studio video. TipTube merges metadata instead of replacing your work and stores an undo snapshot before applying.
 
@@ -46,6 +47,7 @@ The suite validates files, version consistency, scoring rules, the 50-feature re
 - `content.js` — YouTube/Studio overlay and metadata bridge
 - `core.js` — storage, messaging, formatting, keyword model
 - `score.js` — SEO engine v3
+- `quiz.js` — quiz generation, timestamps and validation
 - `features.js` — 50 feature modules
 - `studio/` — bundled creator portal
 - `test/` — validation and render checks

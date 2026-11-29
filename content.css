@@ -149,6 +149,14 @@
   background: #1c1814; border: 1px solid #3a3228; border-radius: 8px;
   padding: 10px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;
 }
+#tiptube-root .quiz-card {
+  background: #1c1814; border: 1px solid #3a3228; border-radius: 8px;
+  padding: 10px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;
+}
+#tiptube-root .quiz-card .row { flex-wrap: wrap; justify-content: flex-start; }
+#tiptube-root .quiz-card .row .inp { flex: 1 1 160px; width: auto; }
+#tiptube-root .quiz-card input[type="radio"] { accent-color: #ff5a1f; }
+#tiptube-root .quiz-card strong { font-size: 12px; color: #ff8a5c; }
 #tiptube-root .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #tiptube-root .d-card {
   background: #1c1814; border: 1px solid #3a3228; border-radius: 8px;

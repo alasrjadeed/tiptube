@@ -1,4 +1,4 @@
-TipTube — Chrome MV3 extension (v3.4.1)
+TipTube — Chrome MV3 extension (v3.5.0)
 ==========================================
 
 YouTube creator suite modeled on TubeBuddy's toolset and information architecture.
@@ -101,13 +101,25 @@ Use actions in Title Generator, Next Video Ideas, Trending Explorer and A/B winn
 also apply to the open Studio video, so suggested titles no longer stop at a saved
 A/B draft.
 
+Quiz Builder (new)
+Studio → Start Here → Quiz Builder reads the open video's title, description,
+duration and chapter timestamps automatically, then creates up to 10 quizzes with
+four answers and one marked correct. You can edit every question, answer, correct
+choice, timestamp and explanation. "Fill in Studio" opens YouTube's Quiz editor,
+walks its shadow DOM, and writes the fields. YouTube's own Save button is left to
+you because saved quizzes cannot be edited. If YouTube changes that editor, the
+tool reports exactly which fields were filled and offers the quiz as copyable text.
+YouTube limits: 10 quizzes per video, 4 answers per quiz, one correct answer.
+The Quiz option is not available on every channel.
+
 Files
-- manifest.json     MV3 manifest (v3.4.1)
+- manifest.json     MV3 manifest (v3.5.0)
 - config.js         built-in YouTube API key, OAuth client ID, quota limit
 - background.js     service worker: API proxy, quota, cache, tab routing
 - content.js        overlay on youtube.com / studio.youtube.com
 - core.js           shared core: storage, messaging, formatting, keyword model
 - score.js          SEO engine v3: measured checks, one-click fixes, safe optimize, thumbnail scoring
+- quiz.js           Quiz generator: chapter timestamps, four answers, validation
 - features.js       all 50 creator feature modules
 - content.css       overlay styles
 - features.css      legacy overlay feature styles

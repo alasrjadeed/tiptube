@@ -157,6 +157,6 @@ document.getElementById('lnkStudio').addEventListener('click', (e) => {
 document.getElementById('btnOpts').addEventListener('click', () => {
   chrome.runtime.openOptionsPage();
 });
-[['btnSeo', 'seo'], ['btnKeyword', 'keyword'], ['btnThumb', 'thumbnail']].forEach(([id, feat]) => {
+[['btnSeo', 'seo'], ['btnKeyword', 'keyword'], ['btnThumb', 'thumbnail'], ['btnQuiz', 'quizzes']].forEach(([id, feat]) => {
   document.getElementById(id).addEventListener('click', () => openLocal(feat));
 });

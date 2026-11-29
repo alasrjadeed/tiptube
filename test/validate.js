@@ -18,7 +18,7 @@ try {
   manifest = JSON.parse(read('manifest.json'));
   check(manifest.manifest_version === 3, 'manifest_version must be 3');
   check(manifest.name === 'TipTube', 'name must be TipTube');
-  check(manifest.version === '3.4.1', 'version must be 3.4.1');
+  check(manifest.version === '3.5.0', 'version must be 3.5.0');
   check(Array.isArray(manifest.permissions) && manifest.permissions.includes('tabs'), 'tabs permission required');
   check(manifest.permissions.includes('identity'), 'identity permission required for optional OAuth analytics');
   check(Array.isArray(manifest.host_permissions), 'host_permissions required');
@@ -34,7 +34,7 @@ try {
   const scripts = (manifest.content_scripts || []).flatMap((c) => [...(c.js || []), ...(c.css || [])]);
   scripts.forEach((f) => check(fs.existsSync(path.join(root, f)), 'content_script file missing: ' + f));
   const js = (manifest.content_scripts || []).flatMap((c) => c.js || []);
-  ['score.js', 'core.js', 'features.js', 'content.js'].forEach((f) => {
+  ['score.js', 'quiz.js', 'core.js', 'features.js', 'content.js'].forEach((f) => {
     check(js.includes(f), f + ' must be injected into content scripts');
   });
   check(js.indexOf('core.js') < js.indexOf('features.js'), 'core.js must load before features.js');
@@ -119,6 +119,25 @@ try {
   check(withKeyword.desc.startsWith('coffee brewing'), 'applyKeyword must add the keyword to the description opening');
   check(withKeyword.tags.split(',').map((t) => t.trim()).includes('coffee brewing'), 'applyKeyword must add the keyword to tags');
   delete globalThis.TipTubeScore;
+
+  delete globalThis.TipTubeQuiz;
+  require(path.join(root, 'quiz.js'));
+  const Q = globalThis.TipTubeQuiz;
+  check(Q && typeof Q === 'object', 'quiz.js must export TipTubeQuiz');
+  const quizChapters = Q.parseChapters('0:00 Intro\n0:20 What is coffee brewing\n1:10 Step by step\n3:00 Key takeaways');
+  check(quizChapters.length === 4 && quizChapters[2].time === 70, 'parseChapters must read chapter timestamps');
+  const quizList = Q.generateQuizzes({
+    title: 'Coffee Brewing Guide',
+    description: '0:00 Intro\n0:20 What is coffee brewing\n1:10 Step by step\n3:00 Key takeaways',
+    tags: 'coffee, brewing, guide',
+    keyword: 'coffee brewing',
+    duration: 270,
+  });
+  check(quizList.length >= 3 && quizList.length <= Q.MAX_QUIZZES, 'generateQuizzes must produce up to 10 quizzes');
+  check(quizList.every((q) => q.answers.length === 4 && Number.isInteger(q.correct)), 'each quiz must have four answers and one correct index');
+  check(quizList.every((q) => Q.validateQuiz(q).length === 0), 'generated quizzes must pass validation');
+  check(Q.validateQuiz({ question: 'Q', answers: ['A', 'A'], correct: 0, time: '0:10' }).length > 0, 'validateQuiz must reject duplicate answers');
+  delete globalThis.TipTubeQuiz;
 } catch (e) {
   errors.push('score.js test failed: ' + e.message);
 }
@@ -128,7 +147,7 @@ const ALL_FEATURES = [
   'dashboard', 'onboarding', 'help',
   'seo', 'seostudio', 'keyword', 'searchexplorer', 'opportunity', 'rank', 'tags', 'instasuggest', 'videoinspector', 'copyfrom',
   'thumbnail', 'thumbanalyzer', 'thumbpreview', 'clickmagnet', 'titlegen', 'abtest',
-  'nextvideo', 'topical', 'niche', 'shorts', 'aiassist', 'chapter', 'endscreen', 'related', 'profiles', 'schedule', 'playlist',
+  'nextvideo', 'topical', 'niche', 'shorts', 'aiassist', 'chapter', 'quizzes', 'endscreen', 'related', 'profiles', 'schedule', 'playlist',
   'channel', 'mychannel', 'competitor', 'channelytics', 'privateanalytics', 'health', 'retention', 'besttime', 'monetization', 'alerts',
   'bulkfind', 'bulkcard', 'bulkendscreen', 'bulkupload', 'upload', 'comments',
   'settings', 'account',
@@ -157,6 +176,11 @@ check(/TIPTUBE_USE_METADATA/.test(bgSrc0), 'background must route metadata bridg
 check(read('popup.html').includes('id="btnOptimize"'), 'popup must expose the primary Optimize action');
 check(/TIPTUBE_OPTIMIZE/.test(read('popup.js')), 'popup.js must call the optimize action');
 check(/TIPTUBE_AUDIT/.test(bgSrc0), 'background must route audit messages to the YouTube tab');
+check(/TIPTUBE_QUIZ_SOURCE/.test(contentSrc0) && /TIPTUBE_ADD_QUIZ/.test(contentSrc0), 'content.js must read video metadata and fill quizzes in Studio');
+check(/deepElements/.test(contentSrc0) && /shadowRoot/.test(contentSrc0), 'content.js must search Studio shadow DOM for the Quiz editor');
+check(!/function fillQuizInStudio[\s\S]*?saveBtn\.click\(\)/.test(contentSrc0), 'quiz automation must not auto-save irreversible quizzes');
+check(/TIPTUBE_ADD_QUIZ/.test(bgSrc0) && /TIPTUBE_QUIZ_SOURCE/.test(bgSrc0), 'background must route quiz messages to the YouTube tab');
+check(/TIPTUBE_ADD_QUIZ/.test(featuresSrc), 'Quiz Builder must call the Studio quiz bridge');
 try {
   delete globalThis.TipTubeFeatures;
   delete globalThis.TipTubeScore;
@@ -177,7 +201,7 @@ try {
 // ---------------- Studio routing ----------------
 const appSrc = read('studio/app.js');
 const htmlSrc = read('studio/index.html');
-['../score.js', '../core.js', '../features.js', 'app.js'].forEach((s) => {
+['../score.js', '../quiz.js', '../core.js', '../features.js', 'app.js'].forEach((s) => {
   check(htmlSrc.includes('src="' + s + '"'), 'studio/index.html must load ' + s);
 });
 const toolIds = [...appSrc.matchAll(/id:\s*'([a-z]+)'/g)].map((m) => m[1]);

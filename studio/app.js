@@ -20,6 +20,7 @@
 
     /* ---------- Content ---------- */
     { group: 'Content Tools', id: 'chapter', title: 'Chapter Editor', desc: 'Generate valid chapters', hidden: false },
+    { group: 'Content Tools', id: 'quizzes', title: 'Quiz Builder', desc: 'Auto-add quizzes and answers in Studio', hidden: false },
     { group: 'Content Tools', id: 'thumbnail', title: 'Thumbnail Generator', desc: 'Create 1280×720 thumbnails', hidden: false },
     { group: 'Content Tools', id: 'titlegen', title: 'Title Generator', desc: 'Scored title variants', hidden: false },
     { group: 'Content Tools', id: 'endscreen', title: 'End Screen Editor', desc: 'Template and preview', hidden: false },
@@ -71,10 +72,10 @@
   TOOLS.forEach((t) => { BY_ID[t.id] = t; });
 
   const PATHS = [
-    { id: 'start', label: 'Start Here', feats: ['upload', 'aiassist', 'seo', 'seostudio', 'autoseo', 'copyfrom'] },
+    { id: 'start', label: 'Start Here', feats: ['upload', 'aiassist', 'seo', 'seostudio', 'autoseo', 'copyfrom', 'quizzes'] },
     { id: 'found', label: 'Get Found', feats: ['keyword', 'searchexplorer', 'rank', 'seo', 'seostudio', 'autoseo', 'copyfrom', 'trending', 'instasuggest', 'opportunity'] },
     { id: 'clicked', label: 'Get Clicked', feats: ['titlegen', 'thumbnail', 'thumbanalyzer', 'thumbpreview', 'clickmagnet', 'abtest', 'copyfrom'] },
-    { id: 'smarter', label: 'Grow Smarter', feats: ['dashboard', 'mychannel', 'privateanalytics', 'health', 'retention', 'besttime', 'comments', 'monetization', 'schedule'] },
+    { id: 'smarter', label: 'Grow Smarter', feats: ['dashboard', 'mychannel', 'privateanalytics', 'health', 'retention', 'besttime', 'comments', 'monetization', 'schedule', 'quizzes'] },
   ];
   let activePath = 'start';
 

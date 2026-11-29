@@ -288,6 +288,12 @@
   };
 
   const TOOL_META = {
+    dashboard: { title: 'Dashboard', desc: 'Your creator overview' },
+    autoseo: { title: 'Auto SEO', desc: 'Full SEO package in one click' },
+    upload: { title: 'Upload Video', desc: 'Upload and optimize' },
+    bulkupload: { title: 'Bulk Upload', desc: 'Upload several videos' },
+    copyfrom: { title: 'Copy From Video', desc: 'Clone public video metadata' },
+    quizzes: { title: 'Quiz Builder', desc: 'Auto-create video quizzes with answers' },
     seo: { title: 'SEO Optimization', desc: 'Score and fix metadata' },
     keyword: { title: 'Keyword Explorer', desc: 'Search demand and competition' },
     seostudio: { title: 'SEO Studio', desc: 'Grade and apply metadata' },
@@ -1971,6 +1977,255 @@
         a.click();
       });
       load();
+    },
+  };
+
+  /* ---------------- Quiz Builder ---------------- */
+  F.quizzes = {
+    render(container) {
+      container.innerHTML = '';
+      const Q = g.TipTubeQuiz;
+      container.appendChild(h('Quiz Builder'));
+      container.appendChild(note('YouTube allows up to 10 quizzes per video, 4 answers each, and one correct answer. Saved quizzes cannot be edited. TipTube writes the fields in YouTube Studio and leaves the final Save to you.'));
+
+      const title = inp('Video title');
+      const desc = area('Video description — chapter lines supply quiz timestamps', 4);
+      const notes = area('Optional: facts or transcript lines, one per line', 4);
+      const duration = inp('Duration in seconds (auto-read from Studio)', 'number');
+      const count = inp('How many quizzes (1-10)', 'number');
+      count.value = '5';
+      count.min = '1';
+      count.max = '10';
+
+      const load = btn('Load current video', 'btn-sm');
+      const gen = btn('Generate quizzes');
+      const copyAll = btn('Copy all', 'btn-sm');
+      const saveSet = btn('Save set', 'btn-sm');
+      const loadSet = btn('Load saved set', 'btn-sm');
+      const fillNext = btn('Fill next in Studio', 'btn');
+      const status = out();
+      const list = out();
+      const stored = out();
+      container.append(
+        field('Video title', title),
+        field('Video description', desc),
+        field('Facts / transcript lines', notes),
+        field('Duration (seconds)', duration),
+        field('Quiz count', count),
+        el('div', { class: 'row' }, [load, gen, copyAll]),
+        el('div', { class: 'row' }, [fillNext, saveSet, loadSet]),
+        status,
+        list,
+        stored,
+      );
+
+      let quizzes = [];
+      let nextIndex = 0;
+
+      function cleanQuiz(q) {
+        const answers = (q.answers || []).map((a) => String(a || '').trim()).filter(Boolean).slice(0, Q.MAX_ANSWERS);
+        return {
+          time: String(q.time || '0:00').trim(),
+          seconds: Q.toSeconds(q.time),
+          question: String(q.question || '').trim(),
+          answers,
+          correct: Math.max(0, Math.min(Number(q.correct) || 0, answers.length - 1)),
+          explanation: String(q.explanation || '').trim().slice(0, Q.MAX_EXPLANATION),
+        };
+      }
+
+      function exportText() {
+        return quizzes.map((q, i) => [
+          'Q' + (i + 1) + ' @ ' + q.time + ' — ' + q.question,
+          ...q.answers.map((a, ai) => (ai === q.correct ? '✓ ' : '   ') + String.fromCharCode(65 + ai) + '. ' + a),
+          q.explanation ? 'Why: ' + q.explanation : '',
+        ].filter(Boolean).join('\n')).join('\n\n');
+      }
+
+      function renderList() {
+        list.innerHTML = '';
+        if (!quizzes.length) {
+          list.appendChild(note('No quizzes yet. Load a video or paste its description, then Generate quizzes.'));
+          return;
+        }
+        list.appendChild(note('Review each question and mark the correct answer before filling it into Studio.'));
+        quizzes.forEach((q, i) => {
+          const card = el('div', { class: 'card quiz-card' });
+          card.appendChild(el('strong', { text: 'Quiz ' + (i + 1) + ' · ' + q.time }));
+
+          const timeIn = inp('Timestamp (m:ss)');
+          timeIn.value = q.time;
+          timeIn.addEventListener('input', () => { q.time = timeIn.value; q.seconds = Q.toSeconds(q.time); });
+          card.appendChild(field('Timestamp', timeIn));
+
+          const qIn = area('Question', 2);
+          qIn.value = q.question;
+          qIn.addEventListener('input', () => { q.question = qIn.value; });
+          card.appendChild(field('Question', qIn));
+
+          q.answers.forEach((answer, ai) => {
+            const answerRow = el('div', { class: 'row' });
+            const radio = el('input', { type: 'radio', name: 'tt-quiz-correct-' + i });
+            radio.checked = ai === q.correct;
+            radio.title = 'Correct answer';
+            radio.addEventListener('change', () => { q.correct = ai; });
+            const answerIn = inp('Answer ' + (ai + 1));
+            answerIn.value = answer;
+            answerIn.addEventListener('input', () => { q.answers[ai] = answerIn.value; });
+            answerRow.append(radio, answerIn);
+            card.appendChild(answerRow);
+          });
+
+          const expIn = area('Why this answer is correct (optional)', 2);
+          expIn.value = q.explanation || '';
+          expIn.addEventListener('input', () => { q.explanation = expIn.value; });
+          card.appendChild(field('Explanation', expIn));
+
+          const actions = el('div', { class: 'row' });
+          const fill = btn('Fill in Studio', 'btn-sm');
+          fill.addEventListener('click', () => fillOne(i, fill));
+          const del = btn('Remove', 'btn-sm');
+          del.addEventListener('click', () => { quizzes.splice(i, 1); nextIndex = Math.min(nextIndex, Math.max(0, quizzes.length - 1)); renderList(); });
+          actions.append(fill, copyBtn(exportOne(q), 'Copy quiz'));
+          actions.appendChild(del);
+          card.appendChild(actions);
+          list.appendChild(card);
+        });
+        fillNext.textContent = nextIndex < quizzes.length ? 'Fill quiz ' + (nextIndex + 1) + ' in Studio' : 'All quizzes filled';
+        fillNext.disabled = nextIndex >= quizzes.length;
+      }
+
+      function exportOne(q) {
+        return q.time + ' — ' + q.question + '\n' +
+          q.answers.map((a, ai) => (ai === q.correct ? '✓ ' : '') + String.fromCharCode(65 + ai) + '. ' + a).join('\n') +
+          (q.explanation ? '\nWhy: ' + q.explanation : '');
+      }
+
+      async function fillOne(i, button) {
+        const q = cleanQuiz(quizzes[i]);
+        const errors = Q.validateQuiz(q);
+        if (errors.length) { status.textContent = 'Fix this quiz first: ' + errors.join(' '); return; }
+        if (button) { button.disabled = true; button.textContent = 'Filling…'; }
+        status.textContent = 'Opening the Quiz editor in YouTube Studio…';
+        try {
+          const res = await C.send({ type: 'TIPTUBE_ADD_QUIZ', quiz: q });
+          if (!res || !res.ok) {
+            status.textContent = (res && res.error && res.error.message) || 'Could not fill that quiz.';
+          } else {
+            const d = res.data || {};
+            nextIndex = i + 1;
+            status.textContent = 'Quiz ' + (i + 1) + ' filled: ' + ((d.filled || []).join(', ') || 'fields ready') +
+              (d.answersWritten < q.answers.length ? ' · ' + d.answersWritten + '/' + q.answers.length + ' answers written' : '') +
+              '. ' + (d.note || '');
+          }
+        } catch (e) {
+          status.textContent = errorText(e);
+        } finally {
+          if (button) { button.disabled = false; button.textContent = 'Fill in Studio'; }
+          renderList();
+        }
+      }
+
+      fillNext.addEventListener('click', () => {
+        if (!quizzes.length) { status.textContent = 'Generate quizzes first.'; return; }
+        if (nextIndex >= quizzes.length) { status.textContent = 'All quizzes have been filled. Save each one in YouTube Studio.'; return; }
+        fillOne(nextIndex, null);
+      });
+
+      load.addEventListener('click', async () => {
+        status.textContent = 'Reading the open Studio video…';
+        try {
+          const res = await C.send({ type: 'TIPTUBE_QUIZ_SOURCE' });
+          if (!res || !res.ok) { status.textContent = (res && res.error && res.error.message) || 'Could not read the video.'; return; }
+          const d = res.data || {};
+          title.value = d.page.title || '';
+          desc.value = d.page.description || '';
+          if (d.duration) duration.value = String(d.duration);
+          status.textContent = 'Loaded video metadata · ' + (d.chapters || []).length + ' chapter timestamps found.';
+        } catch (e) {
+          status.textContent = errorText(e);
+        }
+      });
+
+      gen.addEventListener('click', () => {
+        const wanted = Math.max(1, Math.min(Q.MAX_QUIZZES, Number(count.value) || 5));
+        quizzes = Q.generateQuizzes({
+          title: title.value,
+          description: desc.value,
+          tags: '',
+          keyword: '',
+          duration: duration.value,
+          notes: notes.value,
+        }).slice(0, wanted);
+        nextIndex = 0;
+        renderList();
+        status.textContent = quizzes.length
+          ? quizzes.length + ' quizzes generated from ' + ((Q.parseChapters(desc.value) || []).length) + ' chapters and your notes. Review before filling.'
+          : 'Add a description with chapters, or paste a few fact lines, then try again.';
+      });
+
+      copyAll.addEventListener('click', async () => {
+        if (!quizzes.length) { status.textContent = 'Generate quizzes first.'; return; }
+        const ok = await copy(exportText());
+        status.textContent = ok ? 'All quizzes copied as text.' : 'Could not copy.';
+      });
+
+      saveSet.addEventListener('click', async () => {
+        if (!quizzes.length) { status.textContent = 'Generate quizzes first.'; return; }
+        const sets = await C.get('quizSets', {});
+        const name = (title.value.trim() || 'Untitled video').slice(0, 60);
+        sets[name] = { quizzes: quizzes.map(cleanQuiz), at: Date.now() };
+        await C.set({ quizSets: sets });
+        status.textContent = 'Saved quiz set: ' + name;
+        renderStored();
+      });
+
+      loadSet.addEventListener('click', async () => {
+        const sets = await C.get('quizSets', {});
+        const names = Object.keys(sets || {});
+        stored.innerHTML = '';
+        if (!names.length) { status.textContent = 'No saved quiz sets yet.'; return; }
+        stored.appendChild(note('Saved quiz sets'));
+        names.slice(0, 10).forEach((name) => {
+          const r = el('div', { class: 'row' });
+          r.appendChild(el('span', { text: name }));
+          const use = btn('Load', 'btn-sm');
+          use.addEventListener('click', () => {
+            quizzes = (sets[name].quizzes || []).map(cleanQuiz);
+            nextIndex = 0;
+            renderList();
+            status.textContent = 'Loaded quiz set: ' + name;
+          });
+          const del = btn('Delete', 'btn-sm');
+          del.addEventListener('click', async () => {
+            delete sets[name];
+            await C.set({ quizSets: sets });
+            stored.removeChild(r);
+          });
+          r.append(use, del);
+          stored.appendChild(r);
+        });
+      });
+
+      function renderStored() {
+        C.get('quizSets', {}).then((sets) => {
+          stored.innerHTML = '';
+          const names = Object.keys(sets || {});
+          if (!names.length) return;
+          stored.appendChild(note('Saved quiz sets: ' + names.slice(0, 6).join(', ')));
+        });
+      }
+
+      renderList();
+      renderStored();
+      C.send({ type: 'TIPTUBE_QUIZ_SOURCE' }).then((res) => {
+        if (!res || !res.ok) return;
+        const d = res.data || {};
+        title.value = d.page.title || '';
+        desc.value = d.page.description || '';
+        if (d.duration) duration.value = String(d.duration);
+        status.textContent = 'Video loaded automatically · ' + ((d.chapters || []).length) + ' chapters found. Add notes if you want more questions.';
+      }).catch(() => { /* manual input still works outside Studio */ });
     },
   };
 

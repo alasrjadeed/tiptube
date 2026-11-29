@@ -98,6 +98,11 @@ html, body {
   background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 20px; display: flex; flex-direction: column; gap: 14px;
 }
+.quiz-card { padding: 14px; gap: 8px; }
+.quiz-card .row { flex-wrap: wrap; justify-content: flex-start; }
+.quiz-card .row .inp { flex: 1 1 180px; width: auto; }
+.quiz-card input[type="radio"] { accent-color: var(--accent); }
+.quiz-card > strong { color: var(--accent); }
 .section-title { font-size: 16px; font-weight: 800; letter-spacing: -.4px; color: var(--text); margin: 0 0 8px; }
 .muted { font-size: 14px; color: var(--muted); line-height: 1.6; margin: 0 0 14px; }
 .field { display: flex; flex-direction: column; gap: 8px; }

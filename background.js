@@ -376,8 +376,8 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     handle(sendToYouTubeTab({ type: 'TIPTUBE_APPLY_SEO', title: msg.title, desc: msg.desc, tags: msg.tags }), sendResponse);
     return true;
   }
-  if (['TIPTUBE_AUDIT', 'TIPTUBE_OPTIMIZE', 'TIPTUBE_FIX', 'TIPTUBE_USE_METADATA', 'TIPTUBE_UNDO'].includes(msg?.type)) {
-    handle(sendToYouTubeTab({ type: msg.type, id: msg.id, patch: msg.patch }), sendResponse);
+  if (['TIPTUBE_AUDIT', 'TIPTUBE_OPTIMIZE', 'TIPTUBE_FIX', 'TIPTUBE_USE_METADATA', 'TIPTUBE_UNDO', 'TIPTUBE_QUIZ_SOURCE', 'TIPTUBE_ADD_QUIZ'].includes(msg?.type)) {
+    handle(sendToYouTubeTab({ type: msg.type, id: msg.id, patch: msg.patch, quiz: msg.quiz }), sendResponse);
     return true;
   }
   if (msg?.type === 'TIPTUBE_API') {
