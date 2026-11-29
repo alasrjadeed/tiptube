@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>TipTube options</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <div class="brand">
+        <div class="mark">T</div>
+        <div>
+          <strong>TipTube</strong>
+          <span>Extension settings</span>
+        </div>
+      </div>
+      <a class="ghost" href="popup.html" target="_blank">Popup preview</a>
+    </header>
+
+    <div class="card">
+      <h2 class="section-title">Studio</h2>
+      <p class="muted">TipTube Studio is the bundled creator portal for SEO, keyword research, thumbnails, A/B tests, scheduling, comments, analytics, and monetization.</p>
+      <div class="field">
+        <label class="flabel">Studio URL</label>
+        <input class="inp" id="studioUrl" placeholder="chrome-extension://..." />
+        <p class="hint">Opened when you tap "Open TipTube Studio" from the popup or overlay. Defaults to the bundled portal.</p>
+      </div>
+      <div class="actions">
+        <button class="btn" id="btnSave">Save changes</button>
+        <a class="link" href="https://studio.youtube.com" target="_blank" rel="noreferrer">Open YouTube Studio</a>
+      </div>
+      <p id="status" class="status"></p>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">Overlay</h2>
+      <p class="muted">The SEO score panel that appears on the right side of YouTube watch pages.</p>
+      <div class="field rowfield">
+        <label class="flabel">Show overlay on YouTube</label>
+        <label class="toggle">
+          <input type="checkbox" id="overlay" />
+          <span class="track"></span>
+          <span class="thumb"></span>
+        </label>
+      </div>
+      <p class="hint">Scoring runs entirely on-device. Nothing is posted to YouTube.</p>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">Data &amp; privacy</h2>
+      <p class="muted">Scoring, drafts, tests, schedules, and estimates stay in local storage. Only YouTube API and autocomplete requests leave the browser.</p>
+      <p class="hint">A built-in YouTube Data API key and OAuth client ID are included. Add your own key in Studio → Settings to use your own quota. Auto-save after applying metadata can be turned off there too.</p>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">About</h2>
+      <div class="about-grid">
+        <div><strong>Version</strong><span>3.4.1</span></div>
+        <div><strong>Manifest</strong><span>MV3</span></div>
+        <div><strong>Scoring</strong><span>On-device</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>TipTube</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <div class="brand">
+        <div class="mark">T</div>
+        <div>
+          <strong>TipTube</strong>
+          <span>YouTube creator suite</span>
+        </div>
+      </div>
+      <div class="status-pill" id="statusPill">
+        <span class="dot"></span>
+        <span id="statusText">Detecting…</span>
+      </div>
+    </header>
+
+    <div class="score-card">
+      <div class="score-head">
+        <span class="label">SEO Score</span>
+        <span class="badge" id="scoreBadge">—</span>
+      </div>
+      <div class="score-big" id="scoreBig">—</div>
+      <p class="score-note" id="scoreNote">Open a YouTube video to analyze.</p>
+      <button class="primary" id="btnOptimize" disabled>Optimize this video</button>
+      <button class="undo" id="btnUndo" hidden>Undo last optimization</button>
+      <div id="topFixes" class="fixes"></div>
+    </div>
+
+    <div class="quick">
+      <div class="qlabel">Quick tools</div>
+      <div class="qgrid">
+        <button class="qbtn" id="btnSeo">SEO</button>
+        <button class="qbtn" id="btnKeyword">Keyword</button>
+        <button class="qbtn" id="btnThumb">Thumbnail</button>
+        <button class="qbtn" id="btnStudio">Studio</button>
+      </div>
+    </div>
+
+    <div class="footer">
+      <label class="toggle">
+        <input type="checkbox" id="overlay" checked />
+        <span class="track"></span>
+        <span class="thumb"></span>
+        <span class="tlabel">Overlay on YouTube</span>
+      </label>
+      <div class="footer-actions">
+        <a class="link" id="lnkStudio" href="#" target="_blank" rel="noreferrer">Open TipTube Studio</a>
+        <button class="link" id="btnOpts">Options</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

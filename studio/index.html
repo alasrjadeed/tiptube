@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TipTube Studio</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="s-brand">
+        <div class="mark">T</div>
+        <div>
+          <strong>TipTube</strong>
+          <span>Creator Studio · v3</span>
+        </div>
+      </div>
+
+      <div class="s-search">
+        <input id="toolSearch" class="inp" type="search" placeholder="Search tools (press /)" autocomplete="off" />
+      </div>
+
+      <nav class="s-nav" id="sNav" aria-label="Tools"></nav>
+
+      <div class="s-foot">
+        <span id="quotaFoot">Quota —</span>
+        <a class="link" href="https://www.youtube.com" target="_blank" rel="noreferrer">YouTube</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="m-head">
+        <div class="m-bread" id="mBread">Dashboard</div>
+        <div class="m-actions">
+          <a class="m-btn-ghost" href="https://www.youtube.com" target="_blank" rel="noreferrer">Open YouTube</a>
+          <a class="m-btn-out" href="https://studio.youtube.com" target="_blank" rel="noreferrer">Open YouTube Studio</a>
+        </div>
+      </header>
+
+      <section id="view" class="view active"></section>
+
+      <footer class="m-foot">
+        <span>Local-first. Only YouTube API and autocomplete requests leave your browser.</span>
+        <span id="footStatus"></span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="../config.js"></script>
+  <script src="../score.js"></script>
+  <script src="../core.js"></script>
+  <script src="../features.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

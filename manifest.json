@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "TipTube",
+  "version": "3.4.1",
+  "description": "YouTube creator suite: SEO scoring, keyword research, thumbnail tools, competitor analysis, A/B testing, scheduling, comment management, and monetization — local-first with optional YouTube API data.",
+  "author": "TipTube",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "TipTube",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": false
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": ["storage", "tabs", "identity"],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://studio.youtube.com/*",
+    "https://www.googleapis.com/*",
+    "https://youtubeanalytics.googleapis.com/*",
+    "https://suggestqueries.google.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://studio.youtube.com/*"
+      ],
+      "js": ["config.js", "score.js", "core.js", "features.js", "content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["icons/*"],
+      "matches": ["https://www.youtube.com/*", "https://studio.youtube.com/*"]
+    }
+  ],
+  "minimum_chrome_version": "109"
+}

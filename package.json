@@ -1,0 +1,11 @@
+{
+  "name": "tiptube",
+  "version": "3.4.1",
+  "private": true,
+  "description": "TipTube — YouTube creator suite (Chrome MV3 extension)",
+  "scripts": {
+    "test": "node test/validate.js && node test/render-check.js",
+    "test:validate": "node test/validate.js",
+    "test:render": "node test/render-check.js"
+  }
+}

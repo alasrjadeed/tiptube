@@ -1,0 +1,314 @@
+/* TipTube overlay — all rules scoped to #tiptube-root to avoid YouTube CSS bleed */
+#tiptube-root {
+  position: fixed;
+  top: 110px;
+  right: 0;
+  z-index: 2147483646;
+  width: 340px;
+  max-height: calc(100vh - 130px);
+  background: #14110e;
+  color: #f3ebe0;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  border: 1px solid #3a3228;
+  border-left: 0;
+  border-radius: 12px 0 0 12px;
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  line-height: 1.4;
+  transition: transform 0.2s ease;
+}
+#tiptube-root.closed { transform: translateX(100%); }
+#tiptube-root.hidden { display: none; }
+
+#tiptube-root .panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid #3a3228;
+  background: #1c1814;
+  border-radius: 12px 0 0 0;
+  flex-shrink: 0;
+}
+#tiptube-root .brand { display: flex; align-items: center; gap: 8px; }
+#tiptube-root .brand span {
+  width: 26px; height: 26px; background: #ff5a1f; border-radius: 6px;
+  display: grid; place-items: center; color: #000; font-weight: 800; font-size: 14px;
+}
+#tiptube-root .brand strong { font-size: 15px; letter-spacing: 0.4px; }
+#tiptube-root .actions { display: flex; gap: 6px; }
+#tiptube-root .btn-icon {
+  background: transparent; border: 1px solid #3a3228; color: #f3ebe0;
+  width: 28px; height: 28px; border-radius: 6px; font-size: 18px; line-height: 1;
+  cursor: pointer; display: grid; place-items: center; padding: 0;
+}
+#tiptube-root .btn-open-studio { color: #ff5a1f; border-color: rgba(255, 90, 31, 0.45); }
+#tiptube-root .btn-open-studio:hover { background: rgba(255, 90, 31, 0.15); }
+
+#tiptube-root .scorebar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; border-bottom: 1px solid #3a3228; background: #0f0c08; flex-shrink: 0;
+}
+#tiptube-root .scorelabel {
+  font-size: 11px; color: #8a7b68; letter-spacing: 0.6px; text-transform: uppercase;
+}
+#tiptube-root .score { font-size: 24px; font-weight: 800; color: #ff5a1f; }
+#tiptube-root .btn-optimize,
+#tiptube-studio-toolbox .btn-optimize {
+  background: #ff5a1f; color: #fff; border: 0; border-radius: 8px;
+  padding: 7px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+  margin-left: auto;
+}
+#tiptube-root .btn-optimize:hover,
+#tiptube-studio-toolbox .btn-optimize:hover { filter: brightness(1.08); }
+#tiptube-root .action-status,
+#tiptube-studio-toolbox .action-status {
+  flex-basis: 100%; font-size: 11.5px; color: #3dcc8a; line-height: 1.35;
+}
+#tiptube-root .scorebar,
+#tiptube-studio-toolbox .tt-toolbox-applybar { flex-wrap: wrap; row-gap: 6px; }
+
+#tiptube-root .tabs {
+  display: flex; border-bottom: 1px solid #3a3228; overflow-x: auto;
+  background: #1c1814; flex-shrink: 0;
+}
+#tiptube-root .tab {
+  flex: 0 0 auto; background: transparent; border: 0; color: #8a7b68;
+  padding: 10px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+  border-bottom: 2px solid transparent; white-space: nowrap;
+}
+#tiptube-root .tab.active { color: #ff5a1f; border-bottom-color: #ff5a1f; background: #14110e; }
+
+#tiptube-root .panels { padding: 12px 14px; overflow-y: auto; flex: 1; min-height: 260px; }
+#tiptube-root .panel { display: none; }
+#tiptube-root .panel:not([style*="display:none"]) { display: block; }
+#tiptube-root .panel h2 { font-size: 15px; margin: 0 0 10px; color: #f3ebe0; }
+#tiptube-root .feat-title { font-size: 15px; margin: 0 0 10px; color: #f3ebe0; }
+
+#tiptube-root .inp {
+  width: 100%; background: #0f0c08; border: 1px solid #3a3228; border-radius: 8px;
+  padding: 8px 10px; color: #f3ebe0; font-size: 13px; box-sizing: border-box; margin-bottom: 8px;
+}
+#tiptube-root .inp.textarea { resize: vertical; min-height: 70px; }
+#tiptube-root select.inp { padding: 8px 10px; }
+#tiptube-root .btn {
+  width: 100%; background: #ff5a1f; color: #fff; border: 0; border-radius: 8px;
+  padding: 8px; font-weight: 700; cursor: pointer; font-size: 13px; margin-bottom: 8px;
+}
+#tiptube-root .btn:hover { filter: brightness(1.08); }
+#tiptube-root .btn-sm {
+  background: transparent; border: 1px solid #3a3228; color: #f3ebe0;
+  padding: 4px 8px; border-radius: 6px; font-size: 12px; cursor: pointer;
+}
+#tiptube-root .btn-sm:hover { border-color: #ff5a1f; color: #ff5a1f; }
+#tiptube-root .out { margin-top: 6px; font-size: 13px; color: #b7a894; }
+#tiptube-root .lbl { display: block; margin-bottom: 6px; color: #d9cab4; font-weight: 600; font-size: 12px; }
+#tiptube-root .row {
+  display: flex; justify-content: space-between; gap: 8px; padding: 6px 0;
+  border-bottom: 1px solid #3a3228; align-items: center;
+}
+#tiptube-root .meta { font-size: 12px; color: #8a7b68; }
+#tiptube-root .meta.ok { color: #3dcc8a; }
+#tiptube-root .ok { color: #3dcc8a; }
+#tiptube-root .no { color: #e85d4c; }
+#tiptube-root .chip {
+  display: inline-block; background: #251f19; border: 1px solid #3a3228; border-radius: 6px;
+  padding: 3px 8px; margin: 0 6px 6px 0; font-size: 12px; cursor: pointer; color: #f3ebe0;
+}
+#tiptube-root .chip:hover { border-color: #ff5a1f; }
+#tiptube-root .chip.tag { color: #ff5a1f; border-color: #ff5a1f; }
+#tiptube-root .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+#tiptube-root .muted { color: #8a7b68; font-size: 12px; }
+#tiptube-root .tip { color: #f3ebe0; font-size: 12px; margin: 2px 0; }
+#tiptube-root .thumb-preview {
+  border: 1px solid #3a3228; border-radius: 10px; background: #000; margin-top: 8px; overflow: hidden;
+}
+#tiptube-root .thumb-canvas { display: block; max-width: 100%; height: auto; border-radius: 8px; }
+#tiptube-root .ab-row .meta,
+#tiptube-root .idea-row .meta { color: #8a7b68; }
+#tiptube-root .field { display: flex; flex-direction: column; gap: 8px; }
+#tiptube-root .flabel { font-size: 12px; font-weight: 700; color: #8a7b68; letter-spacing: 0.3px; }
+#tiptube-root .status { font-size: 12px; color: #3dcc8a; }
+#tiptube-root .subhead { font-size: 12px; font-weight: 800; color: #f3ebe0; margin: 12px 0 6px; }
+#tiptube-root .bar { height: 7px; background: #0f0c08; border: 1px solid #3a3228; border-radius: 999px; overflow: hidden; margin: 6px 0 8px; }
+#tiptube-root .bar-fill { height: 100%; background: linear-gradient(90deg, #ff5a1f, #ff9a5c); }
+#tiptube-root .stat-card {
+  background: #1c1814; border: 1px solid #3a3228; border-radius: 8px;
+  padding: 8px 10px; display: flex; flex-direction: column; gap: 2px;
+}
+#tiptube-root .stat-card strong { font-size: 15px; font-weight: 800; }
+#tiptube-root .stat-card span { font-size: 10.5px; color: #8a7b68; }
+#tiptube-root .callout {
+  background: rgba(255, 90, 31, 0.1); border: 1px solid rgba(255, 90, 31, 0.35);
+  border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;
+}
+#tiptube-root .callout .btn { margin-bottom: 0; }
+#tiptube-root .test-card {
+  background: #1c1814; border: 1px solid #3a3228; border-radius: 8px;
+  padding: 10px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;
+}
+#tiptube-root .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#tiptube-root .d-card {
+  background: #1c1814; border: 1px solid #3a3228; border-radius: 8px;
+  padding: 8px 10px; display: flex; flex-direction: column; gap: 6px;
+}
+#tiptube-root .d-card strong { font-size: 12px; }
+#tiptube-root .d-card p { font-size: 11px; color: #8a7b68; line-height: 1.45; margin: 0; }
+#tiptube-root .d-card .btn-sm { align-self: flex-start; margin: 0; }
+#tiptube-root .pre {
+  background: #0f0c08; border: 1px solid #3a3228; border-radius: 8px; padding: 8px;
+  font-size: 11.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
+  color: #f3ebe0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin: 0 0 8px;
+}
+#tiptube-root .avatar { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #3a3228; display: block; margin-bottom: 8px; }
+#tiptube-root .heatmap { display: flex; flex-direction: column; gap: 3px; margin: 8px 0; }
+#tiptube-root .heat-row { display: flex; align-items: center; gap: 3px; }
+#tiptube-root .heat-label { width: 30px; font-size: 10px; color: #8a7b68; font-weight: 700; }
+#tiptube-root .heat-cell { flex: 1; height: 12px; border-radius: 3px; background: #ff5a1f; display: block; }
+#tiptube-root .yt-card { background: #0f0c08; border: 1px solid #3a3228; border-radius: 8px; overflow: hidden; margin: 8px 0; }
+#tiptube-root .yt-thumb { position: relative; background: #000; aspect-ratio: 16 / 9; }
+#tiptube-root .yt-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#tiptube-root .yt-duration {
+  position: absolute; right: 5px; bottom: 5px; background: rgba(0, 0, 0, 0.8);
+  color: #fff; font-size: 10px; font-weight: 700; padding: 1px 4px; border-radius: 3px;
+}
+#tiptube-root .yt-meta { padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
+#tiptube-root .yt-meta strong { font-size: 12px; line-height: 1.3; }
+#tiptube-root .yt-meta span { font-size: 10.5px; color: #8a7b68; }
+#tiptube-root .out .btn,
+#tiptube-root .out .btn-sm { width: auto; margin-top: 6px; margin-right: 4px; }
+#tiptube-root input[type="checkbox"] { width: 16px; height: 16px; accent-color: #ff5a1f; }
+#tiptube-root input[type="color"] { padding: 2px; height: 34px; }
+#tiptube-root input[type="file"] { font-size: 11px; padding: 6px; }
+#tiptube-root a.btn-sm { display: inline-block; text-decoration: none; }
+
+/* Reopen handle when the panel is collapsed */
+#tiptube-handle {
+  position: fixed; top: 50%; right: 0; transform: translateY(-50%);
+  z-index: 2147483646; width: 34px; height: 52px;
+  border: 1px solid #3a3228; border-right: 0; border-radius: 10px 0 0 10px;
+  background: #ff5a1f; color: #000; font-weight: 900; font-size: 16px;
+  cursor: pointer; display: grid; place-items: center; box-shadow: -8px 0 24px rgba(0, 0, 0, 0.4);
+}
+#tiptube-handle:hover { filter: brightness(1.08); }
+
+/* SEO panel enhancements */
+#tiptube-root .seo-fix { margin-top: 6px; padding: 8px; background: rgba(255,90,31,0.1); border: 1px solid rgba(255,90,31,0.35); border-radius: 8px; font-size: 12px; color: #f3ebe0; }
+#tiptube-root .seo-fix strong { color: #ff5a1f; }
+#tiptube-root .inp.textarea { min-height: 140px; }
+
+/* ===== Portal container mode — inside YouTube's main content (#primary) ===== */
+#tiptube-root[data-portal="true"] {
+  position: static;
+  top: auto;
+  right: auto;
+  width: 100%;
+  max-height: none;
+  border: 1px solid var(--yt-border, #3a3228);
+  border-left: 1px solid var(--yt-border, #3a3228);
+  border-radius: 0;
+  box-shadow: none;
+  margin: 16px 0;
+}
+#tiptube-root[data-portal="true"] .panel-header {
+  border-radius: 0;
+}
+#tiptube-root[data-portal="true"] .scorebar {
+  border-radius: 0;
+}
+#tiptube-root[data-portal="true"] .tabs {
+  border-radius: 0;
+}
+#tiptube-root[data-portal="true"].closed {
+  transform: none;
+  display: none;
+}
+#tiptube-root[data-portal="true"] #tiptube-handle {
+  display: none !important;
+}
+
+/* ===== YouTube Studio Toolbox Container ===== */
+#tiptube-studio-toolbox {
+  position: fixed;
+  top: 110px;
+  right: 0;
+  z-index: 2147483646;
+  width: 360px;
+  max-height: calc(100vh - 130px);
+  background: #14110e;
+  color: #f3ebe0;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  border: 1px solid #3a3228;
+  border-left: 0;
+  border-radius: 12px 0 0 12px;
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  line-height: 1.4;
+  transition: transform 0.2s ease;
+}
+#tiptube-studio-toolbox .tt-toolbox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid #3a3228;
+  background: #1c1814;
+  border-radius: 12px 0 0 0;
+  flex-shrink: 0;
+}
+#tiptube-studio-toolbox .tt-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#tiptube-studio-toolbox .tt-brand span {
+  width: 26px; height: 26px; background: #ff5a1f; border-radius: 6px;
+  display: grid; place-items: center; color: #000; font-weight: 800; font-size: 14px;
+}
+#tiptube-studio-toolbox .tt-brand strong { font-size: 15px; letter-spacing: 0.4px; }
+#tiptube-studio-toolbox .tt-close {
+  background: transparent; border: 1px solid #3a3228; color: #f3ebe0;
+  width: 28px; height: 28px; border-radius: 6px; font-size: 18px; line-height: 1;
+  cursor: pointer; display: grid; place-items: center; padding: 0;
+}
+#tiptube-studio-toolbox .tt-close:hover { background: rgba(255,255,255,0.08); }
+
+#tiptube-studio-toolbox .tt-toolbox-applybar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; border-bottom: 1px solid #3a3228; background: #0f0c08; flex-shrink: 0;
+}
+#tiptube-studio-toolbox .tt-scorelabel {
+  font-size: 11px; color: #8a7b68; letter-spacing: 0.6px; text-transform: uppercase;
+}
+#tiptube-studio-toolbox .tt-score {
+  font-size: 20px; font-weight: 800; color: #ff5a1f;
+}
+#tiptube-studio-toolbox .tt-btn-apply {
+  background: #ff5a1f; color: #fff; border: 0; border-radius: 8px;
+  padding: 8px 14px; font-weight: 700; cursor: pointer; font-size: 13px;
+  margin-left: 12px;
+}
+#tiptube-studio-toolbox .tt-btn-apply:hover { filter: brightness(1.08); }
+#tiptube-studio-toolbox .tt-btn-apply[disabled] { opacity: 0.6; cursor: not-allowed; }
+
+#tiptube-studio-toolbox .tt-toolbox-tabs {
+  display: flex; border-bottom: 1px solid #3a3228; overflow-x: auto;
+  background: #1c1814; flex-shrink: 0;
+}
+#tiptube-studio-toolbox .tt-tab {
+  flex: 0 0 auto; background: transparent; border: 0; color: #8a7b68;
+  padding: 10px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+  border-bottom: 2px solid transparent; white-space: nowrap;
+}
+#tiptube-studio-toolbox .tt-tab.active { color: #ff5a1f; border-bottom-color: #ff5a1f; background: #14110e; }
+
+#tiptube-studio-toolbox .tt-toolbox-panels { padding: 12px 14px; overflow-y: auto; flex: 1; min-height: 260px; }
+#tiptube-studio-toolbox .tt-toolbox-panel { display: none; }
+#tiptube-studio-toolbox .tt-toolbox-panel:not([style*="display:none"]) { display: block; }
+
+/* Reopen handle when collapsed */
+#tiptube-studio-toolbox.closed { transform: translateX(100%); }
